@@ -1,0 +1,9 @@
+[
+  { "id": "veyl", "name": "Veyl", "repo": "Veyl", "text": "Coffre-fort chiffré pour tes mots de passe, cartes et codes 2FA", "web": "https://zelyvaro.github.io/Veyl/", "windows": true, "android": true },
+  { "id": "fortdex", "name": "FortDex", "repo": "FortDex", "text": "Tous les esprits de Fortnite, saison par saison", "web": "https://zelyvaro.github.io/FortDex/", "windows": true, "android": true },
+  { "id": "zelytooth", "name": "ZelyTooth", "repo": "ZelyTooth", "text": "Ton téléphone devient la clé Bluetooth de ton PC", "web": null, "windows": true, "android": true },
+  { "id": "parure", "name": "Parure", "repo": "Parure", "text": "Un autre visage pour Windows 11", "web": null, "windows": true, "android": false },
+  { "id": "tapis-noir", "name": "Tapis Noir", "repo": "Tapis-Noir", "text": "Les grands jeux de cartes et de plateau, entre amis", "web": "https://zelyvaro.github.io/Tapis-Noir/", "windows": true, "android": true },
+  { "id": "ampleur", "name": "Ampleur", "repo": "Ampleur", "text": "Montre ce qui remplit ton disque et fait de la place", "web": null, "windows": true, "android": false },
+  { "id": "onda", "name": "Onda", "repo": "Onda", "text": "La télécommande audio de tes lives TikTok", "web": "https://zelyvaro.github.io/Onda/", "windows": true, "android": true }
+]
