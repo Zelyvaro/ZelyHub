@@ -5,6 +5,11 @@
     windows: n => /\.exe$/i.test(n),
     android: n => /\.apk$/i.test(n) && !/debug|arm64|armeabi|x86/i.test(n),
   };
+  // L'installateur passe avant l'exe seul quand une release contient les deux (Parure).
+  const pick = (files, kind) => {
+    const l = files.filter(([n]) => PICK[kind](n));
+    return l.find(([n]) => /setup/i.test(n)) || l[0];
+  };
   const KEEP = 10 * 60 * 1000; // l'API publique accepte 60 demandes par heure
 
   const latest = async repo => {
@@ -25,7 +30,7 @@
     for (const app of document.querySelectorAll('.app')) {
       latest(app.dataset.repo).then(rel => {
         const links = [...app.querySelectorAll('.btn')].filter(b => PICK[b.dataset.kind])
-          .map(b => [b, rel.files.find(([n]) => PICK[b.dataset.kind](n))]);
+          .map(b => [b, pick(rel.files, b.dataset.kind)]);
         if (links.some(([, f]) => !f)) return; // release encore en cours d'envoi
         for (const [b, f] of links) b.href = f[1];
         app.querySelector('.ver').textContent = rel.tag.replace(/^v/, '');

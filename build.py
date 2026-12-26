@@ -19,6 +19,8 @@ PICK = {
     "windows": lambda n: n.lower().endswith(".exe"),
     "android": lambda n: n.lower().endswith(".apk") and not re.search(r"debug|arm64|armeabi|x86", n, re.I),
 }
+# L'installateur passe avant l'exe seul quand une release contient les deux (Parure).
+SETUP = re.compile(r"setup", re.I)
 LABEL = {"windows": "Télécharger pour Windows", "android": "Télécharger pour Android"}
 
 
@@ -44,7 +46,8 @@ def card(app):
         buttons.append(button("web", app["web"], "Accéder à la version web"))
     for kind in ("windows", "android"):
         if app[kind]:
-            url = next((a["browser_download_url"] for a in rel["assets"] if PICK[kind](a["name"])), None)
+            files = sorted((a for a in rel["assets"] if PICK[kind](a["name"])), key=lambda a: not SETUP.search(a["name"]))
+            url = files[0]["browser_download_url"] if files else None
             if not url:
                 raise SystemExit(f"{app['name']} {rel['tag_name']} : aucun fichier {kind}")
             buttons.append(button(kind, url, LABEL[kind]))
