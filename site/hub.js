@@ -5,7 +5,7 @@
     windows: n => /\.exe$/i.test(n),
     android: n => /\.apk$/i.test(n) && !/debug|arm64|armeabi|x86/i.test(n),
   };
-  // L'installateur passe avant l'exe seul quand une release contient les deux (Parure).
+  // L'installateur passe avant l'exe seul quand une release contient les deux.
   const pick = (files, kind) => {
     const l = files.filter(([n]) => PICK[kind](n));
     return l.find(([n]) => /setup/i.test(n)) || l[0];

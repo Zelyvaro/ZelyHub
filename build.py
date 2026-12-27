@@ -19,7 +19,7 @@ PICK = {
     "windows": lambda n: n.lower().endswith(".exe"),
     "android": lambda n: n.lower().endswith(".apk") and not re.search(r"debug|arm64|armeabi|x86", n, re.I),
 }
-# L'installateur passe avant l'exe seul quand une release contient les deux (Parure).
+# L'installateur passe avant l'exe seul quand une release contient les deux.
 SETUP = re.compile(r"setup", re.I)
 LABEL = {"windows": "Télécharger pour Windows", "android": "Télécharger pour Android"}
 
