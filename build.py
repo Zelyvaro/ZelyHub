@@ -39,10 +39,11 @@ def button(kind, href, label, first):
 
 
 def card(app):
-    rel = latest(app["repo"])
+    native = app["windows"] or app["android"]
+    rel = latest(app["repo"]) if native else {"tag_name": "web", "assets": []}
     buttons = []
     if app["web"]:
-        buttons.append(button("web", app["web"], "Accéder à la version web", True))
+        buttons.append(button("web", app["web"], app.get("action", "Accéder à la version web"), True))
     for kind in ("windows", "android"):
         if app[kind]:
             files = sorted((a for a in rel["assets"] if PICK[kind](a["name"])), key=lambda a: not SETUP.search(a["name"]))
@@ -52,14 +53,16 @@ def card(app):
             buttons.append(button(kind, url, "Essayer la bêta sur Windows" if app.get("beta") else LABEL[kind], not buttons))
     print(f"{app['name']:12} {rel['tag_name']}")
     e = html.escape
+    ver = f'<span class="ver">Version <span>{e(rel["tag_name"].lstrip("v"))}</span></span>' if native else ""
+    source = f' data-repo="{app["repo"]}"' if native else ""
     beta = f'<p class="beta"><strong>Bêta</strong>{e(app["beta"])}</p>' if app.get("beta") else ""
-    return f'''<section class="app" id="{app['id']}" data-nom="{e(app['name'])}{", bêta" if app.get("beta") else ""}" data-repo="{app['repo']}" data-couleur="{app['color']}">
+    return f'''<section class="app" id="{app['id']}" data-nom="{e(app['name'])}{", bêta" if app.get("beta") else ""}"{source} data-couleur="{app['color']}">
   <div class="fiche">
     <img src="img/symboles/{app['id']}.webp" width="512" height="512" alt="" loading="lazy">
     <h2>{e(app['name'])}</h2>
     <div class="suite">{beta}
       <p>{e(app['text'])}</p>
-      <span class="ver">Version <span>{e(rel['tag_name'].lstrip('v'))}</span></span>
+      {ver}
       <div class="btns">{''.join(buttons)}</div>
     </div>
   </div>

@@ -27,7 +27,7 @@
   };
 
   const refresh = () => {
-    for (const app of document.querySelectorAll('.app')) {
+    for (const app of document.querySelectorAll('.app[data-repo]')) {
       latest(app.dataset.repo).then(rel => {
         const links = [...app.querySelectorAll('.btn')].filter(b => PICK[b.dataset.kind])
           .map(b => [b, pick(rel.files, b.dataset.kind)]);

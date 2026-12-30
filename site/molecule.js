@@ -1,8 +1,8 @@
-// Le logo ZelyHub en vraie 3D : sept billes de verre reliées en Z, une par appli.
+// Le logo ZelyHub en vraie 3D : huit billes de verre reliées en Z, une par appli.
 // Lancer de rayons en WebGL2, sans dépendance. La caméra suit le défilement de bille en bille.
-const NB = 7, R = 0.75, TAN = 0.3, S_LOIN = 2, S_PRES = 4.6;
-const BASE = [[-1, 1], [0, 1], [1, 1], [0, 0], [-1, -1], [0, -1], [1, -1]];
-const VUES = [[.52, .12], [.4, -.2], [.62, .1], [.5, .3], [.44, -.12], [.6, .2], [.42, -.1]]; // lacet, tangage
+const NB = 8, R = 0.75, TAN = 0.3, S_LOIN = 2, S_PRES = 4.6, DEMI = 1.4 * S_LOIN + R, LARGE = S_LOIN + R;
+const BASE = [[-1, 1.4], [0, 1.4], [1, 1.4], [1 / 3, 1.4 / 3], [-1 / 3, -1.4 / 3], [-1, -1.4], [0, -1.4], [1, -1.4]];
+const VUES = [[.52, .12], [.4, -.2], [.62, .1], [.42, -.22], [.5, .3], [.44, -.12], [.6, .2], [.42, -.1]]; // lacet, tangage
 
 const VS = `#version 300 es
 void main(){ gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0, 1); }`;
@@ -80,7 +80,7 @@ vec3 second(vec3 ro, vec3 rd, int sauf){
 vec3 verre(int i, vec3 p, vec3 rd, float px, float dist){
   float r = uR[i]; vec3 c0 = uP[i], n = (p - c0) / r, T = uCol[i];
   float v = max(0., dot(-rd, n)), f = .055 + .945 * pow(1. - v, 4.5);
-  if (i == 3) { vec3 ir = .5 + .5 * cos(6.283 * (v * .85 + n.y * .22 + vec3(.0, .30, .62)) + 1.4); T = mix(T, ir * ir, .62) * .62; }
+  if (i == 4) { vec3 ir = .5 + .5 * cos(6.283 * (v * .85 + n.y * .22 + vec3(.0, .30, .62)) + 1.4); T = mix(T, ir * ir, .62) * .62; }
   vec3 r1 = refract(rd, n, 1. / IOR); float l = -2. * dot(r1, n) * r;
   vec3 q = p + r1 * l, m = (q - c0) / r, r2 = refract(r1, -m, IOR);
   if (dot(r2, r2) < .01) r2 = reflect(r1, -m);
@@ -213,8 +213,8 @@ export async function creerMolecule(toile, { couleurs, images, calme, arrets, ca
   }
   const etroit = () => L / H < .95;
   function arret(k) {
-    if (k === 0) return { c: [0, 0], s: S_LOIN, D: recul(S_LOIN + R, z.f), dx: z.x, dy: z.y, la: -.3, ta: .1, foc: 0, col: violet };
-    if (k > NB) return { c: [0, 0], s: S_LOIN, D: recul(S_LOIN + R, etroit() ? Math.min(.6, .84 * L / H) : .66), dx: 0, dy: etroit() ? .1 : .07, la: 0, ta: .04, foc: 0, col: violet };
+    if (k === 0) return { c: [0, 0], s: S_LOIN, D: recul(DEMI, z.f), dx: z.x, dy: z.y, la: -.3, ta: .1, foc: 0, col: violet };
+    if (k > NB) return { c: [0, 0], s: S_LOIN, D: recul(DEMI, Math.min(etroit() ? .66 : .74, .86 * L / H * DEMI / LARGE)), dx: 0, dy: .07, la: 0, ta: .04, foc: 0, col: violet };
     const f = etroit() ? Math.min(.42, .8 * L / H) : Math.min(.66, .43 * L / H);
     return { c: BASE[k - 1], s: S_PRES, D: recul(R, f), dx: etroit() ? 0 : .44, dy: etroit() ? .4 : .02, la: VUES[k - 1][0], ta: VUES[k - 1][1], foc: 1, col: cols[k - 1] };
   }
