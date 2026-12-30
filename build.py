@@ -33,33 +33,42 @@ def latest(repo):
         return json.loads(r.read())
 
 
-def button(kind, href, label):
-    return (f'<a class="btn {kind}" data-kind="{kind}" href="{html.escape(href)}">'
+def button(kind, href, label, first):
+    return (f'<a class="btn {kind}{" p" if first else ""}" data-kind="{kind}" href="{html.escape(href)}">'
             f'<svg aria-hidden="true"><use href="#i-{kind}"/></svg>{label}</a>')
 
 
 def card(app):
     rel = latest(app["repo"])
-    page = f"https://github.com/{OWNER}/{app['repo']}"
     buttons = []
     if app["web"]:
-        buttons.append(button("web", app["web"], "Accéder à la version web"))
+        buttons.append(button("web", app["web"], "Accéder à la version web", True))
     for kind in ("windows", "android"):
         if app[kind]:
             files = sorted((a for a in rel["assets"] if PICK[kind](a["name"])), key=lambda a: not SETUP.search(a["name"]))
             url = files[0]["browser_download_url"] if files else None
             if not url:
                 raise SystemExit(f"{app['name']} {rel['tag_name']} : aucun fichier {kind}")
-            buttons.append(button(kind, url, LABEL[kind]))
+            buttons.append(button(kind, url, "Essayer la bêta sur Windows" if app.get("beta") else LABEL[kind], not buttons))
     print(f"{app['name']:12} {rel['tag_name']}")
     e = html.escape
-    return f'''<article class="app {app['id']}" data-repo="{app['repo']}">
-  <img src="img/{app['id']}.webp" width="256" height="256" alt="">
-  <h2><a href="{e(app['web'] or page)}">{e(app['name'])}</a></h2>
-  <p>{e(app['text'])}</p>
-  <span class="ver">{e(rel['tag_name'].lstrip('v'))}</span>
-  <div class="btns">{''.join(buttons)}</div>
-</article>'''
+    beta = f'<p class="beta"><strong>Bêta</strong>{e(app["beta"])}</p>' if app.get("beta") else ""
+    return f'''<section class="app" id="{app['id']}" data-nom="{e(app['name'])}{", bêta" if app.get("beta") else ""}" data-repo="{app['repo']}" data-couleur="{app['color']}">
+  <div class="fiche">
+    <img src="img/symboles/{app['id']}.webp" width="512" height="512" alt="" loading="lazy">
+    <h2>{e(app['name'])}</h2>
+    <div class="suite">{beta}
+      <p>{e(app['text'])}</p>
+      <span class="ver">Version <span>{e(rel['tag_name'].lstrip('v'))}</span></span>
+      <div class="btns">{''.join(buttons)}</div>
+    </div>
+  </div>
+</section>'''
+
+
+def links(apps, attrs=lambda a: "", text=True):
+    name = lambda a: html.escape(a["name"]) + ("<small>bêta</small>" if a.get("beta") else "")
+    return "\n".join(f'<a href="#{a["id"]}"{attrs(a)}>{name(a) if text else ""}</a>' for a in apps)
 
 
 def main():
@@ -69,7 +78,15 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "site", DIST)
     page = DIST / "index.html"
-    page.write_text(page.read_text(encoding="utf-8").replace("<!-- APPS -->", cards), encoding="utf-8", newline="\n")
+    text = page.read_text(encoding="utf-8")
+    for mark, value in (
+        ("APPS", cards),
+        ("PLAN", links(apps, lambda a: f' style="--c:{a["color"]}" title="{html.escape(a["name"])}" aria-label="{html.escape(a["name"])}"', False)),
+        ("ACCES", links(apps)),
+        ("NOMS", links(apps, lambda a: ' tabindex="-1"')),
+    ):
+        text = text.replace(f"<!-- {mark} -->", value)
+    page.write_text(text, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

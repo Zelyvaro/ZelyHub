@@ -33,7 +33,7 @@
           .map(b => [b, pick(rel.files, b.dataset.kind)]);
         if (links.some(([, f]) => !f)) return; // release encore en cours d'envoi
         for (const [b, f] of links) b.href = f[1];
-        app.querySelector('.ver').textContent = rel.tag.replace(/^v/, '');
+        app.querySelector('.ver span').textContent = rel.tag.replace(/^v/, '');
       }).catch(() => {});
     }
   };

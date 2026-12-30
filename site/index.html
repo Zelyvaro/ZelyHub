@@ -5,30 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZelyHub</title>
 <meta name="description" content="Toutes les applis Zelyvaro : version web, Windows et Android.">
-<meta name="theme-color" content="#101012">
+<meta name="theme-color" content="#0f0724">
 <meta property="og:title" content="ZelyHub">
 <meta property="og:description" content="Toutes les applis Zelyvaro : version web, Windows et Android.">
+<meta property="og:image" content="https://zelyvaro.github.io/ZelyHub/partage.jpg">
+<meta property="og:url" content="https://zelyvaro.github.io/ZelyHub/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta property="og:image" content="https://zelyvaro.github.io/ZelyHub/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/Outfit-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/Outfit-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="accueil.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></symbol>
-  <symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.4v8.4H3zM12.6 3H21v8.4h-8.4zM3 12.6h8.4V21H3zM12.6 12.6H21V21h-8.4z"/></symbol>
-  <symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" d="M2 18a10 10 0 0 1 5-8.7L5.300 6.400a.7.7 0 0 1 1.200-.7l1.800 3a10.200 10.200 0 0 1 7.400 0l1.800-3a.7.7 0 0 1 1.200.7L17 9.300A10 10 0 0 1 22 18zM7.500 15.200a1.100 1.100 0 1 0 0-2.200 1.100 1.100 0 0 0 0 2.200zm9 0a1.100 1.100 0 1 0 0-2.200 1.100 1.100 0 0 0 0 2.200z"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.600 6 3.600 9s-.6 6-3.600 9c-3-3-3.600-6-3.600-9S9 6 12 3z"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8.400v8.400H3zM12.600 3H21v8.400h-8.400zM3 12.600h8.400V21H3zM12.600 12.600H21V21h-8.400z"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" d="M2 18a10 10 0 0 1 5-8.700L5.300 6.400a.7.7 0 0 1 1.200-.7l1.800 3a10.200 10.200 0 0 1 7.400 0l1.800-3a.7.7 0 0 1 1.200.7L17 9.300A10 10 0 0 1 22 18zM7.500 15.200a1.100 1.100 0 1 0 0-2.200 1.100 1.100 0 0 0 0 2.200zm9 0a1.100 1.100 0 1 0 0-2.200 1.100 1.100 0 0 0 0 2.200z"/></symbol>
 </svg>
-<header>
-  <img src="logo.webp" width="72" height="72" alt="">
-  <h1>ZelyHub</h1>
-</header>
+<canvas id="toile" aria-hidden="true"></canvas>
+<a class="retour" href="#accueil">ZelyHub</a>
+<nav class="plan" aria-label="Applis">
+  <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 12H68L12 68H68"/></svg>
+<!-- PLAN -->
+</nav>
 <main>
+<section id="accueil">
+  <h1 class="mot" aria-label="ZelyHub"><i class="z"></i><span class="reste" aria-hidden="true"><b>e</b><b>l</b><b>y</b><b>H</b><b>u</b><b>b</b></span></h1>
+  <nav class="acces" aria-label="Aller à une appli">
+<!-- ACCES -->
+  </nav>
+</section>
 <!-- APPS -->
+<section id="fin">
+  <a class="github" href="https://github.com/Zelyvaro">Zelyvaro sur GitHub</a>
+</section>
 </main>
-<footer><a href="https://github.com/Zelyvaro">Zelyvaro sur GitHub</a></footer>
+<div class="noms" aria-hidden="true">
+<!-- NOMS -->
+</div>
+<div class="bulle" aria-hidden="true"></div>
+<script type="module" src="accueil.js"></script>
 <script src="hub.js"></script>
 </body>
 </html>
