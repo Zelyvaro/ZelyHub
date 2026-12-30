@@ -272,7 +272,7 @@ export async function creerMolecule(toile, { couleurs, images, calme, arrets, ca
   function dessiner(t) {
     if (document.hidden || gl.isContextLost()) { marche = false; avant = 0; return; }
     debut ||= t;
-    const reel = avant ? t - avant : 16, dt = Math.min(.034, reel / 1000), age = (t - debut) / 1000;
+    const reel = avant ? t - avant : 16, dtImage = Math.min(.12, reel / 1000), age = (t - debut) / 1000;
     if (avant) {
       lent += (Math.min(80, reel) - lent) * .04;
       // Appareil trop lent : moins de définition, et retour en arrière si ça ne change rien
@@ -283,10 +283,10 @@ export async function creerMolecule(toile, { couleurs, images, calme, arrets, ca
     }
     avant = t;
     const cible = arrets();
-    v = v === null ? cible : calme ? Math.round(cible) : v + (cible - v) * (1 - Math.exp(-dt * 7));
-    const vitesse = borne((v - vPrec) / dt, -4, 4); vPrec = v;
+    v = v === null ? cible : calme ? Math.round(cible) : v + (cible - v) * (1 - Math.exp(-dtImage * 7));
+    const vitesse = borne((v - vPrec) / dtImage, -4, 4); vPrec = v;
     const C = viser(v);
-    for (let i = 0; i < 2; i++) inc[i] += ((calme ? 0 : souris[i]) - inc[i]) * Math.min(1, dt * 4);
+    for (let i = 0; i < 2; i++) inc[i] += ((calme ? 0 : souris[i]) - inc[i]) * Math.min(1, dtImage * 4);
     const balance = calme ? 0 : C.libre;
     const la = C.la + inc[0] * mel(.12, .34, C.libre) + Math.sin(age * .42) * .16 * balance, ta = C.ta - inc[1] * mel(.08, .2, C.libre) + Math.sin(age * .31) * .05 * balance;
     const Z = [-Math.sin(la) * Math.cos(ta), -Math.sin(ta), -Math.cos(la) * Math.cos(ta)], X = [Math.cos(la), 0, -Math.sin(la)];
@@ -297,8 +297,9 @@ export async function creerMolecule(toile, { couleurs, images, calme, arrets, ca
     const boucle = calme ? -3 : (age * 1.5 - 3.4) % 9 - 1;
     pouls = C.libre > .5 ? (age < 3 ? -3 : boucle) : C.k;
 
-    const dep = b.map(q => [...q.d]);
-    b.forEach((q, i) => {
+    // Les ressorts avancent par petits pas : même mouvement sur un appareil lent
+    const pas = Math.ceil(dtImage / .017), dt = dtImage / pas;
+    for (let n = 0; n < pas; n++) { const dep = b.map(q => [...q.d]); b.forEach((q, i) => {
       const actif = calme || age > .15 + i * .09;
       const repos = [BASE[i][0] * C.s, BASE[i][1] * C.s, 0];
       if (actif && !calme) for (let k = 0; k < 3; k++) {
@@ -319,7 +320,7 @@ export async function creerMolecule(toile, { couleurs, images, calme, arrets, ca
       const passe = Math.exp(-((pouls - i) ** 2) * 7);
       const vise = Math.max(q.h * .8, C.libre > .5 ? passe * .9 : passe * .28);
       q.e += (vise - q.e) * Math.min(1, dt * (vise > q.e ? 14 : 4));
-    });
+    }); }
 
     gl.viewport(0, 0, toile.width, toile.height);
     gl.uniform2f(U.uRes, toile.width, toile.height); gl.uniform2f(U.uDec, C.dx, C.dy);
