@@ -3,6 +3,7 @@
 
 Les liens de téléchargement de la dernière release de chaque appli sont écrits dans la page.
 Dans le navigateur, site/hub.js les rafraîchit encore à chaque visite."""
+import hashlib
 import html
 import json
 import os
@@ -89,6 +90,13 @@ def main():
         ("NOMS", links(apps, lambda a: ' tabindex="-1"')),
     ):
         text = text.replace(f"<!-- {mark} -->", value)
+    # Une adresse par version : le navigateur ne mélange jamais la page avec d'anciens scripts en cache.
+    files = ("accueil.css", "accueil.js", "molecule.js", "hub.js")
+    version = hashlib.sha256(b"".join((DIST / f).read_bytes() for f in files)).hexdigest()[:10]
+    for f in files:
+        text = text.replace(f'"{f}"', f'"{f}?v={version}"')
+    main_js = DIST / "accueil.js"
+    main_js.write_text(main_js.read_text(encoding="utf-8").replace("./molecule.js", f"./molecule.js?v={version}"), encoding="utf-8", newline="\n")
     page.write_text(text, encoding="utf-8", newline="\n")
 
 
